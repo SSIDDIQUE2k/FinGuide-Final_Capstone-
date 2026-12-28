@@ -24,13 +24,19 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-# Prefer environment-provided secret; fall back to the existing dev key.
-SECRET_KEY = os.getenv('DJANGO_SECRET_KEY', 'django-insecure-51%2%pe*&ngl48oead9v&3&vwp6skmh&-v1w@0jsdt$(zg&dv=')
-
 # SECURITY WARNING: don't run with debug turned on in production!
-# Treat common truthy values as True
-DEBUG = os.getenv('DEBUG', 'True').lower() in ('1', 'true', 'yes')
+# Defaults to False so a deploy without DEBUG set is safe; set DEBUG=True for local dev.
+DEBUG = os.getenv('DEBUG', 'False').lower() in ('1', 'true', 'yes')
+
+# SECURITY WARNING: keep the secret key used in production secret!
+# The real key must come from the environment. A throwaway key is used only for local
+# development (DEBUG on); production refuses to start without DJANGO_SECRET_KEY.
+SECRET_KEY = os.getenv('DJANGO_SECRET_KEY')
+if not SECRET_KEY:
+    if DEBUG:
+        SECRET_KEY = 'django-insecure-dev-only-set-DJANGO_SECRET_KEY-in-production'
+    else:
+        raise RuntimeError('DJANGO_SECRET_KEY must be set when DEBUG is off.')
 
 # Parse ALLOWED_HOSTS from env; fall back to localhost during development
 ALLOWED_HOSTS = [
